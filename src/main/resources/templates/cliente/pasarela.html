@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pago')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 520px">
+        <div class="card tarjeta p-4 mt-3" th:classappend="${pasarela.medio() == 'TRANSBANK'} ? 'pasarela-tbk' : 'pasarela-pp'">
+            <small class="text-muted">Ambiente de pruebas de la pasarela</small>
+            <h3 th:text="${pasarela.nombreVisible()}">Pasarela</h3>
+            <p class="mb-1">Comercio: <strong>eGESVEN</strong></p>
+            <p class="mb-1">Pedido N° <strong th:text="${pedido.idPedido}"></strong></p>
+            <p class="fs-3 fw-bold" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}"></p>
+            <form th:action="@{/cliente/pago/{id}(id=${pedido.idPedido})}" method="post" class="d-grid gap-2">
+                <input type="hidden" name="medio" th:value="${pasarela.medio()}">
+                <button class="btn btn-success btn-lg" name="accion" value="autorizar" type="submit">Autorizar pago</button>
+                <button class="btn btn-outline-danger" name="accion" value="cancelar" type="submit">Cancelar o rechazar pago</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

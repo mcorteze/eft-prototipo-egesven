@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | eGESVEN'">eGESVEN</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/egesven.css}">
+</head>
+<body>
+
+<nav th:fragment="navegacion" class="navbar navbar-expand-lg navbar-dark barra shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="${usuario != null and usuario.esAdministrador()} ? @{/admin} : @{/catalogo}">e<span>GESVEN</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto" th:if="${usuario == null or !usuario.esAdministrador()}">
+                <li class="nav-item"><a class="nav-link" th:href="@{/catalogo}">Catálogo</a></li>
+                <li class="nav-item" th:if="${usuario != null}"><a class="nav-link" th:href="@{/cliente/pedidos}">Mis pedidos</a></li>
+            </ul>
+            <ul class="navbar-nav me-auto" th:if="${usuario != null and usuario.esAdministrador()}">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin}">Panel</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/productos}">Productos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/pedidos}">Pedidos</a></li>
+            </ul>
+            <form class="d-flex me-lg-3 my-2 my-lg-0" th:action="@{/catalogo}" method="get" th:if="${usuario == null or !usuario.esAdministrador()}">
+                <input class="form-control form-control-sm" type="search" name="q" placeholder="Buscar productos" th:value="${q}">
+            </form>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item" th:if="${usuario != null and !usuario.esAdministrador()}">
+                    <a class="nav-link" th:href="@{/cliente/notificaciones}">Avisos
+                        <span class="badge rounded-pill" th:classappend="${avisosSinLeer > 0} ? 'text-bg-warning' : 'text-bg-secondary'" th:text="${avisosSinLeer}">0</span></a>
+                </li>
+                <li class="nav-item" th:if="${usuario == null or !usuario.esAdministrador()}">
+                    <a class="nav-link" th:href="@{/cliente/carrito}">Carrito
+                        <span class="badge rounded-pill text-bg-light" th:text="${cantidadCarrito != null ? cantidadCarrito : 0}">0</span></a>
+                </li>
+                <li class="nav-item" th:if="${usuario == null}"><a class="nav-link" th:href="@{/ingresar}">Ingresar</a></li>
+                <li class="nav-item" th:if="${usuario == null}"><a class="btn btn-acento btn-sm ms-lg-2" th:href="@{/registro}">Crear cuenta</a></li>
+                <li class="nav-item dropdown" th:if="${usuario != null}">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" th:text="${usuario.primerNombre}">Usuario</a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text small text-muted" th:text="${usuario.perfil == 'ADMINISTRADOR'} ? 'Administrador' : 'Cliente'"></span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><form th:action="@{/salir}" method="post"><button class="dropdown-item" type="submit">Cerrar sesión</button></form></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="mensajes" class="container mt-3">
+    <div class="alert alert-success alert-dismissible fade show" th:if="${exito}" role="alert">
+        <span th:text="${exito}"></span><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" th:if="${error}" role="alert">
+        <span th:text="${error}"></span><button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<footer th:fragment="pie" class="py-3 mt-5">
+    <div class="container small text-muted d-flex justify-content-between flex-wrap">
+        <span>eGESVEN · Sistema de gestión de ventas</span>
+        <span>Pagos con Transbank y PayPal · Despacho a todo Chile</span>
+    </div>
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</footer>
+<div th:fragment="totales(r)">
+    <div class="d-flex justify-content-between"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(r.subtotal, 1, 'POINT', 0, 'COMMA')}"></span></div>
+    <div class="d-flex justify-content-between"><span>IVA (19 %)</span><span th:text="'$' + ${#numbers.formatDecimal(r.impuesto, 1, 'POINT', 0, 'COMMA')}"></span></div>
+    <div class="d-flex justify-content-between"><span>Despacho</span><span th:text="${r.costoEnvio.signum() == 0} ? 'Gratis' : '$' + ${#numbers.formatDecimal(r.costoEnvio, 1, 'POINT', 0, 'COMMA')}"></span></div>
+    <hr>
+    <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span th:text="'$' + ${#numbers.formatDecimal(r.total, 1, 'POINT', 0, 'COMMA')}"></span></div>
+</div>
+</body>
+</html>

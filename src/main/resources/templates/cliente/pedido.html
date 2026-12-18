@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pedido')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <a class="small" th:href="@{/cliente/pedidos}">&larr; Mis pedidos</a>
+        <div class="d-flex align-items-center gap-3 mt-2 mb-3">
+            <h2 class="mb-0" th:text="'Pedido N° ' + ${pedido.idPedido}"></h2>
+            <span class="estado" th:classappend="'estado-' + ${pedido.estado}" th:text="${pedido.estado}"></span>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card tarjeta p-4">
+                    <h5>Productos</h5>
+                    <ul class="list-unstyled">
+                        <li class="d-flex justify-content-between" th:each="d : ${pedido.detalles}">
+                            <span th:text="${d.cantidad} + ' × ' + ${d.producto.nombre}"></span>
+                            <span th:text="'$' + ${#numbers.formatDecimal(d.subtotal(), 1, 'POINT', 0, 'COMMA')}"></span>
+                        </li>
+                    </ul>
+                    <hr>
+                    <p class="mb-1">Total: <strong th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}"></strong></p>
+                    <p class="mb-1">Despacho a: <span th:text="${pedido.direccionEnvio}"></span></p>
+                    <a class="btn btn-sm btn-outline-secondary mt-2" th:if="${pedido.estaPagado()}" th:href="@{/cliente/recibo/{id}(id=${pedido.idPedido})}">Ver recibo</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card tarjeta p-4">
+                    <h5>Seguimiento</h5>
+                    <ul class="linea-tiempo mt-3">
+                        <li th:each="h : ${pedido.historial}">
+                            <strong th:text="${h.estado}"></strong><br>
+                            <small class="text-muted" th:text="${#temporals.format(h.fecha, 'dd-MM-yyyy HH:mm')}"></small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

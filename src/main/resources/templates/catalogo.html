@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Catálogo')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <div class="alert alert-info" th:if="${param.bienvenida != null and usuario != null}">
+            Hola, <strong th:text="${usuario.primerNombre}"></strong>. Tu identidad fue verificada con el segundo factor.
+        </div>
+        <div class="alert alert-secondary" th:if="${param.salida != null}">Cerraste tu sesión de forma segura.</div>
+        <section class="portada p-4 p-md-5 mb-4" th:if="${q == null and categoriaActual == null}">
+            <h1 class="fw-bold">Compra cuando quieras, desde donde quieras</h1>
+            <p class="lead mb-0">Revisa el stock en línea, paga con Transbank o PayPal y sigue tu pedido hasta tu puerta.</p>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm chip" th:classappend="${categoriaActual == null} ? 'btn-marca' : 'btn-outline-secondary'" th:href="@{/catalogo}">Todas</a>
+            <a th:each="c : ${categorias}" class="btn btn-sm chip"
+               th:classappend="${categoriaActual == c.idCategoria} ? 'btn-marca' : 'btn-outline-secondary'"
+               th:href="@{/catalogo(categoria=${c.idCategoria}, q=${q})}" th:text="${c.nombre}">Categoría</a>
+        </div>
+        <p class="text-muted" th:if="${q != null and !#strings.isEmpty(q)}">Resultados para «<strong th:text="${q}"></strong>»: <span th:text="${#lists.size(productos)}"></span></p>
+
+        <div class="alert alert-warning" th:if="${#lists.isEmpty(productos)}">
+            No existen productos para el criterio de búsqueda. Prueba con otra palabra o elige otra categoría.
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-sm-6 col-lg-3" th:each="p : ${productos}">
+                <div class="card tarjeta h-100">
+                    <div class="miniatura" th:classappend="'cat-' + ${p.categoria.idCategoria <= 4 ? p.categoria.idCategoria : 0}"
+                         th:text="${#strings.substring(p.nombre, 0, 1)}">A</div>
+                    <div class="card-body d-flex flex-column">
+                        <small class="text-muted" th:text="${p.categoria.nombre}">Categoría</small>
+                        <h5 class="card-title mb-1"><a class="text-decoration-none text-reset" th:href="@{/producto/{id}(id=${p.idProducto})}" th:text="${p.nombre}">Producto</a></h5>
+                        <p class="card-text small text-muted flex-grow-1" th:text="${p.descripcion}">Descripción</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="precio" th:text="'$' + ${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}">$0</span>
+                            <span class="badge" th:classappend="${p.disponible} ? 'text-bg-success' : 'text-bg-secondary'"
+                                  th:text="${p.disponible} ? 'Stock: ' + ${p.stock} : 'Sin stock'">Stock</span>
+                        </div>
+                        <form th:action="@{/cliente/carrito/agregar}" method="post" th:if="${p.disponible}">
+                            <input type="hidden" name="idProducto" th:value="${p.idProducto}">
+                            <button class="btn btn-marca w-100" type="submit">Agregar al carrito</button>
+                        </form>
+                        <button class="btn btn-outline-secondary w-100" disabled th:unless="${p.disponible}">No disponible</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="small text-muted mt-4">Los precios no incluyen IVA. El IVA (19 %) y el despacho se calculan en el carrito. Despacho gratis desde $50.000.</p>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

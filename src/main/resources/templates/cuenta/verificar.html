@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Verificación')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 460px">
+        <div class="card tarjeta p-4">
+            <h2 class="mb-1">Verifica tu identidad</h2>
+            <p class="text-muted">Paso 2 de 2: enviamos un código de 6 dígitos a <strong th:text="${correo}"></strong>.</p>
+            <form th:action="@{/verificar}" method="post">
+                <input class="form-control campo-codigo mb-2" name="codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+                <p class="small text-muted">El código vence en <strong id="segundos" th:text="${segundos}">60</strong> segundos.</p>
+                <button class="btn btn-marca w-100" type="submit">Verificar e ingresar</button>
+            </form>
+            <form th:action="@{/verificar/reenviar}" method="post" class="mt-2">
+                <button class="btn btn-link w-100" type="submit">Enviar un código nuevo</button>
+            </form>
+            <div class="bandeja p-3 mt-3">
+                <div class="small text-muted mb-1">Bandeja de mensajes de prueba (simula el envío del código)</div>
+                <div>Tu código eGESVEN es</div>
+                <div class="codigo-simulado" th:text="${codigoSimulado}">000000</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<script>
+    (function () {
+        var el = document.getElementById('segundos');
+        var s = parseInt(el.textContent, 10);
+        var t = setInterval(function () {
+            s = Math.max(0, s - 1);
+            el.textContent = s;
+            if (s === 0) { clearInterval(t); el.parentElement.innerHTML = 'El código venció. Solicita uno nuevo.'; }
+        }, 1000);
+    })();
+</script>
+</body>
+</html>

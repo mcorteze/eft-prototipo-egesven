@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Ingresar')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 460px">
+        <div class="card tarjeta p-4">
+            <h2 class="mb-1">Ingresar</h2>
+            <p class="text-muted">Paso 1 de 2: tu correo y contraseña. Luego te pediremos un código de verificación.</p>
+            <div class="alert alert-warning" th:if="${param.noRegistrado != null}">
+                No encontramos una cuenta con ese correo. Debes <a th:href="@{/registro}">registrarte primero</a>.
+            </div>
+            <div class="alert alert-danger" th:if="${param.error != null}">La contraseña no es correcta. Inténtalo de nuevo. Después de 5 intentos fallidos la cuenta se bloquea por 15 minutos.</div>
+            <div class="alert alert-danger" th:if="${param.bloqueado != null}">Por seguridad, tu cuenta quedó bloqueada por 15 minutos debido a varios intentos fallidos. Inténtalo más tarde o comunícate con la tienda.</div>
+            <form th:action="@{/ingresar}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <input class="form-control" type="email" name="correo" th:value="${correo}" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input class="form-control" type="password" name="contrasena" required>
+                </div>
+                <button class="btn btn-marca w-100" type="submit">Continuar</button>
+            </form>
+            <p class="mt-3 mb-0 text-center">¿No tienes cuenta? <a th:href="@{/registro}">Crea una aquí</a></p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

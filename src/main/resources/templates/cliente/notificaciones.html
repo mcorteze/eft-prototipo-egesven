@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Avisos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 760px">
+        <h2 class="mb-3">Mis avisos</h2>
+        <div class="alert alert-info" th:if="${#lists.isEmpty(notificaciones)}">Aún no tienes avisos. Te avisaremos aquí cada vez que tu pedido cambie de estado.</div>
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" th:each="n : ${notificaciones}" th:href="@{/cliente/pedidos/{id}(id=${n.pedido.idPedido})}">
+                <div class="d-flex justify-content-between">
+                    <span><span class="badge text-bg-warning me-2" th:unless="${n.leida}">Nuevo</span><span th:text="${n.mensaje}"></span></span>
+                    <small class="text-muted text-nowrap ms-3" th:text="${#temporals.format(n.fecha, 'dd-MM HH:mm')}"></small>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

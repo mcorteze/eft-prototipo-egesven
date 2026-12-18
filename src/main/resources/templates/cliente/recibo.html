@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Recibo de compra')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 760px">
+        <div class="card tarjeta p-4">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div><h3 class="mb-0">Recibo de compra</h3><span class="text-muted">eGESVEN · Sistema de gestión de ventas</span></div>
+                <div class="text-end"><strong th:text="${recibo.numero}"></strong><br>
+                    <small th:text="${#temporals.format(recibo.fechaEmision, 'dd-MM-yyyy HH:mm')}"></small></div>
+            </div>
+            <hr>
+            <div class="row small">
+                <div class="col-sm-6"><strong>Cliente:</strong> <span th:text="${pedido.cliente.nombre}"></span><br>
+                    <strong>RUT:</strong> <span th:text="${pedido.cliente.rut}"></span><br>
+                    <strong>Correo:</strong> <span th:text="${pedido.cliente.correo}"></span></div>
+                <div class="col-sm-6"><strong>Pedido N°:</strong> <span th:text="${pedido.idPedido}"></span><br>
+                    <strong>Despacho:</strong> <span th:text="${pedido.direccionEnvio}"></span><br>
+                    <strong>Medio de pago:</strong> <span th:text="${recibo.pago.medioPago == 'TRANSBANK'} ? 'Transbank Webpay' : 'PayPal'"></span></div>
+            </div>
+            <table class="table mt-3">
+                <thead><tr><th>Producto</th><th class="text-center">Cantidad</th><th class="text-end">Precio unitario</th><th class="text-end">Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${pedido.detalles}">
+                    <td th:text="${d.producto.nombre}"></td>
+                    <td class="text-center" th:text="${d.cantidad}"></td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(d.precioUnitario, 1, 'POINT', 0, 'COMMA')}"></td>
+                    <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(d.subtotal(), 1, 'POINT', 0, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="ms-auto" style="min-width: 260px">
+                <div class="d-flex justify-content-between"><span>Subtotal</span><span th:text="'$' + ${#numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 0, 'COMMA')}"></span></div>
+                <div class="d-flex justify-content-between"><span>IVA (19 %)</span><span th:text="'$' + ${#numbers.formatDecimal(pedido.impuesto, 1, 'POINT', 0, 'COMMA')}"></span></div>
+                <div class="d-flex justify-content-between"><span>Despacho</span><span th:text="${pedido.costoEnvio.signum() == 0} ? 'Gratis' : '$' + ${#numbers.formatDecimal(pedido.costoEnvio, 1, 'POINT', 0, 'COMMA')}"></span></div>
+                <div class="d-flex justify-content-between fs-5 fw-bold border-top mt-2 pt-2"><span>Total pagado</span><span th:text="'$' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}"></span></div>
+            </div>
+            <div class="mt-4 no-imprimir d-flex gap-2">
+                <button class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+                <a class="btn btn-marca" th:href="@{/cliente/pedidos/{id}(id=${pedido.idPedido})}">Seguir mi pedido</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

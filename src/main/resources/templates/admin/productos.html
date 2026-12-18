@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Productos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Productos</h2>
+            <a class="btn btn-acento" th:href="@{/admin/productos/nuevo}">Nuevo producto</a>
+        </div>
+        <div class="alert alert-warning" th:if="${#lists.isEmpty(productos)}">No existen productos. Crea las fichas de productos con el botón «Nuevo producto».</div>
+        <div class="card tarjeta" th:unless="${#lists.isEmpty(productos)}">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Producto</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-end">Stock</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${productos}">
+                        <td><strong th:text="${p.nombre}"></strong><br><small class="text-muted" th:text="${p.descripcion}"></small></td>
+                        <td th:text="${p.categoria.nombre}"></td>
+                        <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"></td>
+                        <td class="text-end"><span class="badge" th:classappend="${p.disponible} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${p.stock}"></span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/productos/{id}(id=${p.idProducto})}">Editar</a>
+                            <form class="d-inline" th:action="@{/admin/productos/{id}/eliminar(id=${p.idProducto})}" method="post" onsubmit="return confirm('¿Eliminar este producto del catálogo?')">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

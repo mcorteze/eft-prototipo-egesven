@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Gestionar pedido')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <a class="small" th:href="@{/admin/pedidos}">&larr; Pedidos</a>
+        <div class="d-flex align-items-center gap-3 mt-2 mb-3">
+            <h2 class="mb-0" th:text="'Pedido N° ' + ${pedido.idPedido}"></h2>
+            <span class="estado" th:classappend="'estado-' + ${pedido.estado}" th:text="${pedido.estado}"></span>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card tarjeta p-4">
+                    <p class="mb-1"><strong>Cliente:</strong> <span th:text="${pedido.cliente.nombre} + ' · ' + ${pedido.cliente.correo}"></span></p>
+                    <p class="mb-1"><strong>Despacho:</strong> <span th:text="${pedido.direccionEnvio}"></span></p>
+                    <p class="mb-3"><strong>Pago:</strong> <span th:text="${pedido.pago != null} ? ${pedido.pago.medioPago} + ' · ' + ${pedido.pago.estado} : 'Sin pago'"></span></p>
+                    <table class="table table-sm">
+                        <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+                        <tbody><tr th:each="d : ${pedido.detalles}"><td th:text="${d.producto.nombre}"></td><td class="text-center" th:text="${d.cantidad}"></td>
+                            <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(d.subtotal(), 1, 'POINT', 0, 'COMMA')}"></td></tr></tbody>
+                    </table>
+                    <p class="text-end fw-bold" th:text="'Total $' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}"></p>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card tarjeta p-4 mb-4">
+                    <h5>Cambiar estado</h5>
+                    <p class="small text-muted" th:if="${#lists.isEmpty(pedido.estadosSiguientes())}">Este pedido ya terminó su ciclo.</p>
+                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.idPedido})}" method="post" class="d-flex flex-wrap gap-2">
+                        <button th:each="e : ${pedido.estadosSiguientes()}" class="btn"
+                                th:classappend="${e == 'CANCELADO'} ? 'btn-outline-danger' : 'btn-marca'"
+                                name="estado" th:value="${e}" type="submit" th:text="'Marcar ' + ${#strings.toLowerCase(e)}"></button>
+                    </form>
+                </div>
+                <div class="card tarjeta p-4">
+                    <h5>Historial de estados</h5>
+                    <ul class="linea-tiempo mt-3">
+                        <li th:each="h : ${pedido.historial}">
+                            <strong th:text="${h.estado}"></strong><br>
+                            <small class="text-muted" th:text="${#temporals.format(h.fecha, 'dd-MM-yyyy HH:mm')} + (${h.responsable != null} ? ' · ' + ${h.responsable.nombre} : '')"></small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza(${producto.nombre})}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <a th:href="@{/catalogo}" class="small">&larr; Volver al catálogo</a>
+        <div class="card tarjeta mt-3">
+            <div class="row g-0">
+                <div class="col-md-5"><div class="miniatura h-100" style="min-height:260px" th:classappend="'cat-' + ${producto.categoria.idCategoria <= 4 ? producto.categoria.idCategoria : 0}" th:text="${#strings.substring(producto.nombre, 0, 1)}">A</div></div>
+                <div class="col-md-7 p-4">
+                    <small class="text-muted" th:text="${producto.categoria.nombre}"></small>
+                    <h2 th:text="${producto.nombre}"></h2>
+                    <p th:text="${producto.descripcion}"></p>
+                    <p class="precio" th:text="'$' + ${#numbers.formatDecimal(producto.precio, 1, 'POINT', 0, 'COMMA')} + ' + IVA'"></p>
+                    <p th:text="${producto.disponible} ? 'Disponibles: ' + ${producto.stock} + ' unidades' : 'Sin stock por ahora'"></p>
+                    <form class="d-flex gap-2" th:action="@{/cliente/carrito/agregar}" method="post" th:if="${producto.disponible}">
+                        <input type="hidden" name="idProducto" th:value="${producto.idProducto}">
+                        <input class="form-control" style="max-width:100px" type="number" name="cantidad" value="1" min="1" th:max="${producto.stock}">
+                        <button class="btn btn-marca" type="submit">Agregar al carrito</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

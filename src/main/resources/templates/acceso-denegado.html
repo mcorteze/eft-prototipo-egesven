@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Acceso restringido')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div class="container" style="max-width: 640px">
+        <div class="card tarjeta p-5 mt-5 text-center">
+            <h2>Acceso restringido</h2>
+            <p class="text-muted">Tu perfil no tiene permiso para entrar a esta sección. El intento quedó registrado.</p>
+            <a class="btn btn-marca" th:href="${usuario != null and usuario.esAdministrador()} ? @{/admin} : @{/catalogo}">Volver al inicio</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

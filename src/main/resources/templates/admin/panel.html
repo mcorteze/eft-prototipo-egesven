@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Panel de administración')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <h2 class="mb-1">Panel de administración</h2>
+        <p class="text-muted">Hola, <span th:text="${usuario.primerNombre}"></span>. Este es el estado de la tienda.</p>
+        <div class="row g-3">
+            <div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/admin/pedidos(estado='PENDIENTE')}"><div class="card tarjeta p-3"><div class="indicador" th:text="${pendientes}">0</div><span class="text-muted">Pedidos pendientes</span></div></a></div>
+            <div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/admin/pedidos(estado='PROCESADO')}"><div class="card tarjeta p-3"><div class="indicador" th:text="${procesados}">0</div><span class="text-muted">Procesados</span></div></a></div>
+            <div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/admin/pedidos(estado='ENVIADO')}"><div class="card tarjeta p-3"><div class="indicador" th:text="${enviados}">0</div><span class="text-muted">Enviados</span></div></a></div>
+            <div class="col-6 col-md-3"><a class="text-decoration-none" th:href="@{/admin/pedidos(estado='ENTREGADO')}"><div class="card tarjeta p-3"><div class="indicador" th:text="${entregados}">0</div><span class="text-muted">Entregados</span></div></a></div>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6"><div class="card tarjeta p-4"><h5>Catálogo</h5><p class="mb-2"><strong th:text="${productos}"></strong> productos, <strong th:text="${sinStock}"></strong> sin stock.</p><a class="btn btn-marca btn-sm" th:href="@{/admin/productos}">Gestionar productos</a></div></div>
+            <div class="col-md-6"><div class="card tarjeta p-4"><h5>Pedidos</h5><p class="mb-2">Revisa los pedidos y actualiza su estado. El cliente recibe un aviso con cada cambio.</p><a class="btn btn-marca btn-sm" th:href="@{/admin/pedidos}">Administrar pedidos</a></div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

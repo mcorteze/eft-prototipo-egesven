@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Ficha de producto')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container" style="max-width: 720px">
+        <a class="small" th:href="@{/admin/productos}">&larr; Productos</a>
+        <div class="card tarjeta p-4 mt-2">
+            <h3 th:text="${producto.idProducto == null and idProducto == null} ? 'Nuevo producto' : 'Editar producto'">Producto</h3>
+            <form th:action="@{/admin/productos}" th:object="${producto}" method="post" novalidate>
+                <input type="hidden" name="idProducto" th:value="${producto.idProducto != null ? producto.idProducto : idProducto}">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Nombre</label>
+                        <input class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Categoría</label>
+                        <select class="form-select" th:field="*{categoria}" th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'">
+                            <option value="">Selecciona</option>
+                            <option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{categoria}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" rows="3" th:field="*{descripcion}" th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Precio neto (sin IVA)</label>
+                        <input class="form-control" type="number" min="0" step="1" th:field="*{precio}" th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{precio}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Stock</label>
+                        <input class="form-control" type="number" min="0" step="1" th:field="*{stock}" th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{stock}"></div>
+                    </div>
+                </div>
+                <button class="btn btn-marca mt-4" type="submit">Guardar ficha</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

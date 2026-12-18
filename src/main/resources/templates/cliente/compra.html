@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Confirmar compra')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <h2 class="mb-3">Confirmar compra</h2>
+        <form th:action="@{/cliente/compra}" method="post">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card tarjeta p-4 mb-4">
+                        <h5>1. Dirección de despacho</h5>
+                        <input class="form-control" name="direccionEnvio" th:value="${direccion}" maxlength="150" required>
+                        <div class="form-text">Puedes cambiarla si quieres recibir el pedido en otro lugar.</div>
+                    </div>
+                    <div class="card tarjeta p-4">
+                        <h5>2. Medio de pago</h5>
+                        <div class="form-check border rounded p-3 ps-5 mb-2">
+                            <input class="form-check-input" type="radio" name="medioPago" id="tbk" value="TRANSBANK">
+                            <label class="form-check-label" for="tbk"><strong>Transbank Webpay</strong><br><small class="text-muted">Tarjetas de crédito, débito y prepago</small></label>
+                        </div>
+                        <div class="form-check border rounded p-3 ps-5">
+                            <input class="form-check-input" type="radio" name="medioPago" id="pp" value="PAYPAL">
+                            <label class="form-check-label" for="pp"><strong>PayPal</strong><br><small class="text-muted">Paga con tu cuenta PayPal</small></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card tarjeta p-4">
+                        <h5>Tu pedido</h5>
+                        <ul class="list-unstyled small">
+                            <li class="d-flex justify-content-between" th:each="i : ${carrito.items}">
+                                <span th:text="${i.cantidad} + ' × ' + ${i.producto.nombre}"></span>
+                                <span th:text="'$' + ${#numbers.formatDecimal(i.subtotal(), 1, 'POINT', 0, 'COMMA')}"></span>
+                            </li>
+                        </ul>
+                        <hr>
+                        <div th:replace="~{fragmentos :: totales(${resumen})}"></div>
+                        <button class="btn btn-acento w-100 mt-3" type="submit">Ir a pagar</button>
+                        <a class="btn btn-link w-100" th:href="@{/cliente/carrito}">Volver al carrito</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

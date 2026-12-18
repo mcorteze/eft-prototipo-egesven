@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navegacion}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="container">
+        <h2 class="mb-3">Pedidos de los clientes</h2>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm chip" th:classappend="${estadoActual == null} ? 'btn-marca' : 'btn-outline-secondary'" th:href="@{/admin/pedidos}">Todos</a>
+            <a th:each="e : ${ {'PENDIENTE','PROCESADO','ENVIADO','ENTREGADO','CANCELADO'} }" class="btn btn-sm chip"
+               th:classappend="${estadoActual == e} ? 'btn-marca' : 'btn-outline-secondary'" th:href="@{/admin/pedidos(estado=${e})}" th:text="${e}"></a>
+        </div>
+        <div class="alert alert-warning" th:if="${#lists.isEmpty(pedidos)}">No existen pedidos para mostrar.</div>
+        <div class="card tarjeta" th:unless="${#lists.isEmpty(pedidos)}">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th class="text-end">Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pedidos}">
+                        <td th:text="${p.idPedido}"></td>
+                        <td th:text="${#temporals.format(p.fecha, 'dd-MM-yyyy HH:mm')}"></td>
+                        <td th:text="${p.cliente.nombre}"></td>
+                        <td class="text-end" th:text="'$' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}"></td>
+                        <td th:text="${p.pago != null} ? ${p.pago.medioPago} + ' · ' + ${p.pago.estado} : 'Sin pago'"></td>
+                        <td><span class="estado" th:classappend="'estado-' + ${p.estado}" th:text="${p.estado}"></span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/pedidos/{id}(id=${p.idPedido})}">Gestionar</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>
